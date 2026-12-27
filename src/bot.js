@@ -3,6 +3,8 @@ import { ProviderError } from './provider.js';
 
 const MENTIONS = Object.freeze({ parse: [], repliedUser: false });
 const MAX_DISCORD_REPLY_CHARS = 1800;
+// Mint, teal and cool indigo from the Cerberus AI profile mark.
+const COLORS = Object.freeze({ mint: 0x85f8ce, teal: 0x36e7ce, indigo: 0x849ef4 });
 const WEBSITE = 'https://cerberus-ai-b61.pages.dev/';
 const HELP = [
   '/ask question share_prompt:True — sends only the question to Groq for a private reply.',
@@ -19,11 +21,17 @@ const PUBLIC_REASONS = {
   global_minute: 'The bot reached its request limit. Try again shortly.',
   user_minute: 'You reached your per-minute request limit. Try again shortly.',
 };
-function reply(interaction, content) {
-  return interaction.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: MENTIONS });
+function themedEmbed(title, description, color, footer) {
+  return new EmbedBuilder().setTitle(title).setDescription(description).setColor(color).setFooter({ text: footer });
 }
-function editReply(interaction, content) {
-  return interaction.editReply({ content, allowedMentions: MENTIONS });
+function notice(content) {
+  return themedEmbed('Cerberus AI | Notice', content, COLORS.indigo, 'Cerberus AI • Private response');
+}
+function reply(interaction, content) {
+  return interaction.reply({ embeds: [notice(content)], flags: MessageFlags.Ephemeral, allowedMentions: MENTIONS });
+}
+function editReply(interaction, embed) {
+  return interaction.editReply({ embeds: [embed], allowedMentions: MENTIONS });
 }
 
 export function makeInteractionHandler({ config, provider, limiter, logger = () => {} }) {
@@ -42,7 +50,7 @@ export function makeInteractionHandler({ config, provider, limiter, logger = () 
       switch (interaction.commandName) {
         case 'help':
           await interaction.reply({
-            embeds: [new EmbedBuilder().setTitle('Cerberus AI').setURL(WEBSITE).setColor(0x85f8ce).setDescription(HELP)],
+            embeds: [themedEmbed('Cerberus AI', HELP, COLORS.mint, 'Opt-in AI • Private replies').setURL(WEBSITE)],
             components: [new ActionRowBuilder().addComponents(
               new ButtonBuilder().setLabel('Cerberus AI website').setStyle(ButtonStyle.Link).setURL(WEBSITE)
             )],
@@ -51,9 +59,14 @@ export function makeInteractionHandler({ config, provider, limiter, logger = () 
           });
           return;
         case 'status':
-          await reply(interaction, provider.enabled
-            ? 'Cerberus AI is configured. No live provider check was performed.'
-            : 'Cerberus AI is disabled until its operator configures the provider.');
+          await interaction.reply({
+            embeds: [themedEmbed('Cerberus AI | Status', provider.enabled
+              ? 'Cerberus AI is configured. No live provider check was performed.'
+              : 'Cerberus AI is disabled until its operator configures the provider.',
+            provider.enabled ? COLORS.mint : COLORS.indigo, 'Configuration only • Private response')],
+            flags: MessageFlags.Ephemeral,
+            allowedMentions: MENTIONS,
+          });
           return;
         case 'ask':
           break;
@@ -97,7 +110,7 @@ export function makeInteractionHandler({ config, provider, limiter, logger = () 
         if (/[\uD800-\uDBFF]$/.test(prefix)) prefix = prefix.slice(0, -1);
         content = prefix + suffix;
       }
-      await editReply(interaction, content);
+      await editReply(interaction, themedEmbed('Cerberus AI | Answer', content, COLORS.teal, 'AI-generated • Private reply • Verify important details'));
     } catch (error) {
       // Never print exception messages, request contents, provider bodies, or IDs.
       const reason = error instanceof ProviderError ? error.kind : 'interaction_error';
@@ -109,7 +122,7 @@ export function makeInteractionHandler({ config, provider, limiter, logger = () 
           : 'Cerberus AI could not complete that request. Please try again later.';
       try {
         if (deferred || interaction.deferred || interaction.replied) {
-          await editReply(interaction, content);
+          await editReply(interaction, notice(content));
         } else {
           await reply(interaction, content);
         }
