@@ -64,7 +64,7 @@ test('help and status stay local and private; non-command ignored',async()=>{
       const data=calls[0][1];
       const guide=data.embeds[0].toJSON();
       assert.equal(guide.title,'Cerberus AI');
-      assert.equal(guide.url,'https://cerberus-ai.pages.dev/');
+      assert.equal(guide.url,'https://cerberus-ai-b61.pages.dev/');
       assert.match(guide.description,/question is sent to the external AI provider/);
       const button=data.components[0].toJSON().components[0];
       assert.equal(button.style,ButtonStyle.Link);
