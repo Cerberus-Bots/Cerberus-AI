@@ -1,7 +1,10 @@
+import { performance } from 'node:perf_hooks';
+
 const MINUTE_MS = 60_000;
 const DAY_MS = 86_400_000;
 
-export function createLimiter(limits, now = Date.now) {
+// Elapsed-time windows must not reset when the host wall clock is adjusted.
+export function createLimiter(limits, now = () => performance.now()) {
   // A single bounded event list contains only IDs and timestamps, never prompts.
   // In-flight reservations protect the concurrency limit even across window expiry.
   let events = [];
