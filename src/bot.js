@@ -1,10 +1,10 @@
-import { MessageFlags } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags } from 'discord.js';
 import { ProviderError } from './provider.js';
 
 const MENTIONS = Object.freeze({ parse: [], repliedUser: false });
 const MAX_DISCORD_REPLY_CHARS = 1800;
+const WEBSITE = 'https://cerberus-ai-b61.pages.dev/';
 const HELP = [
-  '**Cerberus AI**',
   '/ask question share_prompt:True — sends only the question to Groq for a private reply.',
   '/status — checks configuration without contacting Groq.',
   '/help — shows this notice.',
@@ -41,7 +41,14 @@ export function makeInteractionHandler({ config, provider, limiter, logger = () 
 
       switch (interaction.commandName) {
         case 'help':
-          await reply(interaction, HELP);
+          await interaction.reply({
+            embeds: [new EmbedBuilder().setTitle('Cerberus AI').setURL(WEBSITE).setColor(0x85f8ce).setDescription(HELP)],
+            components: [new ActionRowBuilder().addComponents(
+              new ButtonBuilder().setLabel('Cerberus AI website').setStyle(ButtonStyle.Link).setURL(WEBSITE)
+            )],
+            flags: MessageFlags.Ephemeral,
+            allowedMentions: MENTIONS,
+          });
           return;
         case 'status':
           await reply(interaction, provider.enabled
