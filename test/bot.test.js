@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import { MessageFlags } from 'discord.js';
+import { ButtonStyle, MessageFlags } from 'discord.js';
 import { makeInteractionHandler } from '../src/bot.js';
 import { ProviderError } from '../src/provider.js';
 
@@ -60,6 +60,18 @@ test('help and status stay local and private; non-command ignored',async()=>{
     await handle(makeEvent({commandName:cmd}));
     assert.deepEqual(calls.map(c=>c[0]),['reply']);
     assert.equal(calls[0][1].flags,MessageFlags.Ephemeral);
+    if(cmd==='help'){
+      const data=calls[0][1];
+      const guide=data.embeds[0].toJSON();
+      assert.equal(guide.title,'Cerberus AI');
+      assert.equal(guide.url,'https://cerberus-ai.pages.dev/');
+      assert.match(guide.description,/question is sent to the external AI provider/);
+      const button=data.components[0].toJSON().components[0];
+      assert.equal(button.style,ButtonStyle.Link);
+      assert.equal(button.url,guide.url);
+      assert.equal(button.custom_id,undefined);
+      assert.deepEqual(data.allowedMentions,{parse:[],repliedUser:false});
+    }
   }
   const {handle,calls,makeEvent}=setup();
   await handle(makeEvent({isChatInputCommand:()=>false}));
