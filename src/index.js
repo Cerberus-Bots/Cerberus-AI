@@ -1,4 +1,5 @@
-import { Client, Events, GatewayIntentBits } from 'discord.js';
+import { Events } from 'discord.js';
+import { createDiscordClient } from './client.js';
 import { parseConfig } from './config.js';
 import { makeInteractionHandler } from './bot.js';
 import { createGroqProvider } from './provider.js';
@@ -14,7 +15,7 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+  const client = createDiscordClient();
   const log = kind => console.warn(`[Cerberus AI] ${kind}`);
   const handle = makeInteractionHandler({
     config,
