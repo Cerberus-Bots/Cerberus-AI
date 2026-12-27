@@ -45,3 +45,22 @@ test('in-flight user survives window expiry and duplicate release cannot release
   b.release();
   assert.equal(limiter.reserve('one').ok,true);
 });
+
+test('wall-clock corrections cannot reopen a rolling daily quota', () => {
+  const originalDateNow = Date.now;
+  let wallTime = 1_700_000_000_000;
+  try {
+    Date.now = () => wallTime;
+    const limiter = createLimiter({ userMinute: 1, globalMinute: 1, globalDay: 1, concurrent: 1 });
+    const first = limiter.reserve('one');
+    assert.equal(first.ok, true);
+    first.release();
+    // No elapsed day: only the adjustable wall clock jumps forward and back.
+    wallTime += 86_400_001;
+    assert.equal(limiter.reserve('two').reason, 'daily');
+    wallTime -= 86_400_001;
+    assert.equal(limiter.reserve('three').reason, 'daily');
+  } finally {
+    Date.now = originalDateNow;
+  }
+});
