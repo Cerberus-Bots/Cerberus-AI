@@ -3,7 +3,7 @@ import { ProviderError } from './provider.js';
 
 const MENTIONS = Object.freeze({ parse: [], repliedUser: false });
 const MAX_DISCORD_REPLY_CHARS = 1800;
-const WEBSITE = 'https://cerberus-ai.pages.dev/';
+const WEBSITE = 'https://cerberus-ai-b61.pages.dev/';
 const HELP = [
   '/ask question share_prompt:True — sends only the question to Groq for a private reply.',
   '/status — checks configuration without contacting Groq.',
