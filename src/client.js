@@ -7,7 +7,7 @@ export function createDiscordClient() {
     intents: [GatewayIntentBits.Guilds],
     presence: {
       status: 'online',
-      activities: [{ name: '/help | https://cerberus-ai-b61.pages.dev/', type: ActivityType.Playing }],
+      activities: [{ name: '/help | cerberus-ai-b61.pages.dev', type: ActivityType.Playing }],
     },
   });
 }
