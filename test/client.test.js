@@ -8,7 +8,7 @@ test('gateway client starts online with the exact branded activity', () => {
   try {
     assert.equal(client.options.presence.status, 'online');
     assert.deepEqual(client.options.presence.activities, [{
-      name: '/help | https://cerberus-ai-b61.pages.dev/',
+      name: '/help | cerberus-ai-b61.pages.dev',
       type: ActivityType.Playing,
     }]);
     assert.equal(client.options.intents.bitfield, GatewayIntentBits.Guilds);
